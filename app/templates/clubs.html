@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Klublar — Klublarim{% endblock %}
+
+{% block content %}
+<h1>Tələbə Klubları</h1>
+<p class="muted">Universitetdə fəaliyyət göstərən klubların siyahısı.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Klub adı</th>
+      <th>Qısa məlumat</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for club in clubs %}
+    <tr>
+      <td>{{ club.id }}</td>
+      <td><strong>{{ club.name }}</strong></td>
+      <td>{{ club.description or "—" }}</td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="3">Hələ klub əlavə edilməyib.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="card">
+  <h2>Yeni klub əlavə et</h2>
+  <form method="post" action="/clubs">
+    <div class="form-group">
+      <label for="name">Klub adı</label>
+      <input id="name" name="name" type="text" required placeholder="Məs: Şahmat Klubu">
+    </div>
+    <div class="form-group">
+      <label for="description">Qısa məlumat</label>
+      <textarea id="description" name="description" rows="2" placeholder="Klubun fəaliyyəti haqqında qısa təsvir"></textarea>
+    </div>
+    <button type="submit">Klub əlavə et</button>
+  </form>
+</div>
+{% endblock %}

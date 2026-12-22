@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} — Klublarim{% endblock %}
+
+{% block content %}
+<a class="back-link" href="/events">&larr; Tədbirlərə qayıt</a>
+
+<h1>{{ event.title }}</h1>
+<p class="muted">{{ event.description }}</p>
+
+<div class="meta-row">
+  <div><strong>Klub:</strong> {{ event.club.name }}</div>
+  <div><strong>Tarix:</strong> {{ event.event_date }}</div>
+  <div><strong>Məkan:</strong> {{ event.location }}</div>
+  <div><strong>Yer limiti:</strong> {{ confirmed|length }} / {{ event.capacity }}</div>
+  <div>
+    {% if is_full %}
+      <span class="badge badge-full">Yer doludur (yeni qeydiyyat gözləmə siyahısına düşəcək)</span>
+    {% else %}
+      <span class="badge badge-confirmed">Boş yer var</span>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Tədbirə qeydiyyat</h2>
+  <form method="post" action="/events/{{ event.id }}/register">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="student_name">Tələbənin adı və soyadı</label>
+        <input id="student_name" name="student_name" type="text" required placeholder="Məs: Orxan Vəliyev">
+      </div>
+      <div class="form-group">
+        <label for="student_email">Universitet e-poçtu</label>
+        <input id="student_email" name="student_email" type="email" required placeholder="orxan@uni.edu.az">
+      </div>
+    </div>
+    <button type="submit">
+      {% if is_full %}Gözləmə siyahısına yazıl{% else %}Qeydiyyatdan keç{% endif %}
+    </button>
+  </form>
+</div>
+
+<h2>Təsdiqlənmiş iştirakçılar ({{ confirmed|length }} / {{ event.capacity }})</h2>
+<table>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Ad, Soyad</th>
+      <th>E-poçt</th>
+      <th>Status</th>
+      <th>Qeydiyyat vaxtı (UTC)</th>
+      <th>Əməliyyat</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for reg in confirmed %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td>{{ reg.student_name }}</td>
+      <td>{{ reg.student_email }}</td>
+      <td><span class="badge badge-confirmed">{{ reg.status }}</span></td>
+      <td>{{ reg.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+      <td>
+        <form method="post" action="/registrations/{{ reg.id }}/cancel" style="margin:0;">
+          <button type="submit" class="btn-danger">Ləğv et</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="6">Təsdiqlənmiş iştirakçı yoxdur.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Gözləmə siyahısı ({{ waitlisted|length }})</h2>
+<p class="muted">Təsdiqlənmiş iştirakçı ləğv etdikdə, siyahıda ilk olan tələbə avtomatik CONFIRMED statusuna keçir.</p>
+<table>
+  <thead>
+    <tr>
+      <th>Növbə</th>
+      <th>Ad, Soyad</th>
+      <th>E-poçt</th>
+      <th>Status</th>
+      <th>Qeydiyyat vaxtı (UTC)</th>
+      <th>Əməliyyat</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for reg in waitlisted %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td>{{ reg.student_name }}</td>
+      <td>{{ reg.student_email }}</td>
+      <td><span class="badge badge-waitlisted">{{ reg.status }}</span></td>
+      <td>{{ reg.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+      <td>
+        <form method="post" action="/registrations/{{ reg.id }}/cancel" style="margin:0;">
+          <button type="submit" class="btn-danger">Ləğv et</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="6">Gözləmə siyahısı boşdur.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

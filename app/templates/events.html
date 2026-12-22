@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Tədbirlər — Klublarim{% endblock %}
+
+{% block content %}
+<h1>Tədbirlər</h1>
+<p class="muted">Açıq tədbirlər, yer limiti və gözləmə siyahısı vəziyyəti.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tədbir</th>
+      <th>Klub</th>
+      <th>Tarix</th>
+      <th>Yer</th>
+      <th>Vəziyyət</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in event_rows %}
+    <tr>
+      <td>
+        <strong>{{ row.event.title }}</strong><br>
+        <span class="muted" style="font-size: 13px;">{{ row.event.location }}</span>
+      </td>
+      <td>{{ row.event.club.name }}</td>
+      <td>{{ row.event.event_date }}</td>
+      <td>{{ row.confirmed }} / {{ row.event.capacity }}</td>
+      <td>
+        {% if row.is_full %}
+          <span class="badge badge-full">Doludur</span>
+        {% else %}
+          <span class="badge badge-confirmed">Yer var</span>
+        {% endif %}
+        {% if row.waitlisted > 0 %}
+          <span class="badge badge-waitlisted">Gözləmə: {{ row.waitlisted }}</span>
+        {% endif %}
+      </td>
+      <td>
+        <a class="btn btn-secondary" href="/events/{{ row.event.id }}">Ətraflı / Qeydiyyat</a>
+      </td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="6">Hələ tədbir yoxdur.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<div class="card">
+  <h2>Yeni tədbir yarat</h2>
+  <form method="post" action="/events">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="club_id">Klub</label>
+        <select id="club_id" name="club_id" required>
+          {% for club in clubs %}
+            <option value="{{ club.id }}">{{ club.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="title">Tədbir adı</label>
+        <input id="title" name="title" type="text" required placeholder="Məs: Git və GitHub Seminarı">
+      </div>
+      <div class="form-group">
+        <label for="event_date">Tarix və saat</label>
+        <input id="event_date" name="event_date" type="text" required placeholder="2026-06-01 14:00">
+      </div>
+      <div class="form-group">
+        <label for="location">Məkan</label>
+        <input id="location" name="location" type="text" value="Əsas korpus">
+      </div>
+      <div class="form-group">
+        <label for="capacity">Yer limiti (capacity)</label>
+        <input id="capacity" name="capacity" type="number" min="1" value="10" required>
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="description">Qısa məlumat</label>
+      <textarea id="description" name="description" rows="2" placeholder="Tədbir haqqında qısa izah"></textarea>
+    </div>
+    <button type="submit">Tədbir yarat</button>
+  </form>
+</div>
+{% endblock %}

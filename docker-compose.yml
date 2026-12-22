@@ -1,0 +1,15 @@
+services:
+  klublarim:
+    build: .
+    container_name: klublarim
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:///./data/klublarim.db
+      - AUTO_SEED=1
+    volumes:
+      - klublarim_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  klublarim_data:

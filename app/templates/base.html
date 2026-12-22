@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Klublarim{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <a class="brand" href="/events">Klublarim <span>Tələbə Klubları Portalı</span></a>
+      <nav>
+        <a href="/events">Tədbirlər</a>
+        <a href="/clubs">Klublar</a>
+        <a href="/health">/health</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% if msg %}
+      <div class="alert alert-ok">{{ msg }}</div>
+    {% endif %}
+    {% if error %}
+      <div class="alert alert-err">{{ error }}</div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    Klublarim — Universitet tələbə klubları üçün sadə tədbir platforması (Fərid, Rəsul, Hikmət)
+  </footer>
+</body>
+</html>
